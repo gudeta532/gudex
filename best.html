@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f7f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .form-container {
+      background: #ffffff;
+      padding: 25px 30px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+    h2 {
+      margin-top: 0;
+      color: #333;
+      text-align: center;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #555;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #28a745;
+      border: none;
+      color: white;
+      font-size: 16px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:disabled {
+      background-color: #94d3a2;
+      cursor: not-allowed;
+    }
+    #status {
+      margin-top: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="form-container">
+  <h2>Student Registration</h2>
+  <form id="registrationForm">
+    <div class="form-group">
+      <label for="studentId">Student ID</label>
+      <!-- Notice the 'name' attribute matches the Google Sheet column header -->
+      <input type="text" id="studentId" name="Student ID" required placeholder="e.g., STU-1001">
+    </div>
+
+    <div class="form-group">
+      <label for="fullName">Full Name</label>
+      <input type="text" id="fullName" name="Full Name" required placeholder="Enter full name">
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" name="Email" required placeholder="student@example.com">
+    </div>
+
+    <div class="form-group">
+      <label for="grade">Grade / Class</label>
+      <select id="grade" name="Grade" required>
+        <option value="">Select Grade</option>
+        <option value="Grade 9">Grade 9</option>
+        <option value="Grade 10">Grade 10</option>
+        <option value="Grade 11">Grade 11</option>
+        <option value="Grade 12">Grade 12</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="phone">Phone Number</label>
+      <input type="tel" id="phone" name="Phone" required placeholder="Enter phone number">
+    </div>
+
+    <button type="submit" id="submitBtn">Register Student</button>
+    <div id="status"></div>
+  </form>
+</div>
+
+<script>
+  const scriptURL = 'YOUR_WEB_APP_URL_HERE';
+  const form = document.getElementById('registrationForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const statusDiv = document.getElementById('status');
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    
+    // Disable button to prevent duplicate submissions
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+    statusDiv.textContent = '';
+
+    fetch(scriptURL, { method: 'POST', body: new FormData(form) })
+      .then(response => response.json())
+      .then(data => {
+        if (data.result === 'success') {
+          statusDiv.style.color = 'green';
+          statusDiv.textContent = 'Student registered successfully!';
+          form.reset();
+        } else {
+          throw new Error(data.error);
+        }
+      })
+      .catch(error => {
+        statusDiv.style.color = 'red';
+        statusDiv.textContent = 'Error submitting form. Please try again.';
+        console.error('Error!', error.message);
+      })
+      .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Register Student';
+      });
+  });
+</script>
+
+</body>
+</html>
